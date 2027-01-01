@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>قائمة تسوق الأسبوع</title>
+<meta name="claude:search" content="وجبات اليوم وأوقاتها، وقائمة تسوق أسبوعية للأكل مع مربعات لشطب المشتريات وعداد للتقدم وزر لبدء أسبوع جديد. Weekly grocery shopping checklist in Arabic.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef4ef;--card:#fff;--ink:#14261c;--mute:#5d7265;--acc:#1f7a4d;--line:#d5e2d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a14;--card:#17261d;--ink:#e6f0e9;--mute:#93a99b;--acc:#5fd39a;--line:#294032}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1a14;--card:#17261d;--ink:#e6f0e9;--mute:#93a99b;--acc:#5fd39a;--line:#294032}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif}
+main{max-width:30rem;margin:auto;padding:1.25rem 1rem}
+h1{font-size:1.7rem;font-weight:900;margin:0}
+#count{color:var(--mute);margin:.25rem 0}
+progress{width:100%;height:.6rem;accent-color:var(--acc)}
+h2{font-size:1.05rem;color:var(--acc);margin:1.4rem 0 .4rem}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:.8rem}
+label{display:flex;gap:.75rem;align-items:center;padding:.8rem 1rem;border-bottom:1px solid var(--line)}
+li:last-child label{border:0}
+input{width:1.35rem;height:1.35rem;accent-color:var(--acc);flex:none}
+span{flex:1}b{white-space:nowrap}
+input:checked~span,input:checked~b{text-decoration:line-through;color:var(--mute)}
+button{width:100%;margin-top:1.5rem;padding:.8rem;border:1px solid var(--acc);border-radius:.8rem;background:none;color:var(--acc);font:700 1rem Cairo,Tahoma,sans-serif}
+nav{display:flex;gap:.5rem;margin-bottom:1rem}nav button{margin:0}nav button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.meal{background:var(--card);border-radius:.8rem;padding:.8rem 1rem;margin-top:.8rem}.meal h2{margin:0}.meal p{margin:.3rem 0 0}.meal small{color:var(--mute)}
+#w{display:block;width:100%;height:auto;padding:.6rem;margin:.4rem 0;font-size:1.3rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:.5rem}nav button{padding:.6rem .2rem;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<nav><button data-v="meals">الوجبات</button><button data-v="shop">التسوق</button><button data-v="weight">وزني</button><button data-v="train">التمارين</button></nav>
+<section id="weight" hidden><h1>وزني</h1><div class="meal"><label for="w">الوزن الحالي (كجم)</label><input id="w" type="number" step="0.1" min="40" max="200"><h2 id="left"></h2><progress id="wp" max="100" value="0"></progress><p>البداية 81 كجم، الهدف 69 كجم. زن نفسك صباحاً وسجّل متوسط الأسبوع. المدة المتوقعة 3 إلى 6 أشهر.</p></div></section>
+<section id="train" hidden></section>
+<section id="meals"></section>
+<section id="shop" hidden>
+<h1>قائمة تسوق الأسبوع</h1>
+<p id="count"></p>
+<progress id="bar" value="0"></progress>
+<div id="list"></div>
+<button id="reset">ابدأ أسبوعاً جديداً</button>
+</section>
+</main>
+<script>
+const data={
+"البروتين":[["بيض","42 بيضة"],["لحم بقري قليل الدهن (نيء)","1.5 كجم"],["سمك أبيض","700 جم"],["جمبري بالرأس والقشر","1.4 كجم"],["زبادي يوناني قليل الدسم","700 جم"]],
+"النشويات والبقوليات":[["شوفان","350 جم"],["أرز جاف","130 جم"],["عدس جاف","275 جم"],["فاصولياء جافة","220 جم"],["بطاطا","800 جم"]],
+"الخضار والفواكه":[["سلطة: طماطم وخيار وخس","1.5 كجم"],["سبانخ وجرجير","1 كجم"],["موز","7 حبات"],["ليمون وثوم","حسب الحاجة"]],
+"أخرى":[["زيت زيتون","110 مل"],["لوز","70 جم"],["حليب قليل الدسم","250 مل"]]};
+const KEY="shop-v1";let done={};
+try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const list=document.getElementById("list");
+list.innerHTML=Object.entries(data).map(([g,items])=>`<h2>${g}</h2><ul>${items.map(([n,q])=>`<li><label><input type="checkbox" data-k="${n}"${done[n]?" checked":""}><span>${n}</span><b>${q}</b></label></li>`).join("")}</ul>`).join("");
+const boxes=[...list.querySelectorAll("input")];
+function update(){const c=boxes.filter(b=>b.checked).length;document.getElementById("count").textContent=`اشتريت ${c} من ${boxes.length}`;const p=document.getElementById("bar");p.max=boxes.length;p.value=c}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}update()}
+list.addEventListener("change",e=>{done[e.target.dataset.k]=e.target.checked;save()});
+document.getElementById("reset").onclick=()=>{done={};boxes.forEach(b=>b.checked=false);save()};
+update();
+const meals=[["الفطور","7:30","8:00","بيضتان + 4 بياض، 50 جم شوفان، 100 جم زبادي"],["الغداء","13:00","13:30","100 جم جمبري، 100 جم سمك، 100 جم عدس، 75 جم فاصولياء، 50 جم أرز، 100 جم بطاطا مهروسة، سلطة"],["قبل التمرين","16:35","16:45","موزة + 10 جم لوز"],["العشاء","19:15","19:45","150 جم لحم، خضار ورقية، ملعقة كبيرة زيت زيتون"]];
+document.getElementById("meals").innerHTML="<h1>وجبات اليوم</h1>"+meals.map(([n,p,e,f])=>`<div class="meal"><h2>${n}</h2><small>التحضير ${p}، الأكل ${e}</small><p>${f}</p></div>`).join("")+"<p>التمرين من 6 إلى 7 مساءً. المجموع حوالي 1620 سعرة و147 جم بروتين.</p>";
+const tabs=[...document.querySelectorAll("nav button")];
+function show(v){tabs.forEach(t=>t.setAttribute("aria-pressed",t.dataset.v===v));["meals","shop","weight","train"].forEach(id=>document.getElementById(id).hidden=id!==v)}
+tabs.forEach(t=>t.onclick=()=>show(t.dataset.v));show("meals");
+const w=document.getElementById("w");
+function weigh(){const v=parseFloat(w.value)||76.3;document.getElementById("left").textContent=v>69?`المتبقي ${(v-69).toFixed(1)} كجم`:"وصلت إلى الهدف";document.getElementById("wp").value=Math.max(0,Math.min(100,(81-v)/12*100))}
+try{w.value=localStorage.getItem("weight2")||76.3}catch(e){w.value=76.3}
+w.oninput=()=>{try{localStorage.setItem("weight2",w.value)}catch(e){}weigh()};weigh();
+const plan=[["السبت: دفع (صدر، كتف، ترايسبس)","ضغط صدر بالجهاز 4×8-10، ضغط مائل 3×10، ضغط كتف 3×10، رفرفة جانبية 3×15، ترايسبس كيبل 3×12"],["الأحد: سحب (ظهر، بايسبس)","سحب أمامي 4×10، تجديف جالس 4×10، سحب وجه 3×15، بايسبس بالجهاز 3×12، هامر 3×12"],["الاثنين: أرجل وبطن","ضغط أرجل 4×10، رفرفة أمامية 3×12، ثني خلفي 3×12، سمانة 4×15، كرنش كيبل 3×15"],["الثلاثاء: دفع","ضغط مائل 4×10، تفتيح بالجهاز 3×12، ضغط كتف 3×10، رفرفة جانبية 4×15، ترايسبس فوق الرأس 3×12"],["الأربعاء: سحب","سحب بقبضة ضيقة 4×10، تجديف بالجهاز 4×10، رفرفة خلفية 3×15، بايسبس كيبل 3×12"],["الخميس: أرجل وبطن","هاك سكوات 4×10، دفع حوض 3×10، ثني خلفي 4×12، سمانة 4×15، بلانك 3×45 ثانية"],["الجمعة: راحة","مشي خفيف 30 دقيقة (اختياري)"]];
+document.getElementById("train").innerHTML="<h1>خطة التمارين</h1><p>6 أيام، 6 إلى 7 مساءً. إحماء 5 دقائق، أوزان 45 دقيقة، ثم مشي مائل 10 دقائق. راحة 60 إلى 90 ثانية. زد الوزن عندما تكمل كل العدّات.</p>"+plan.map(([d,x])=>`<div class="meal"><h2>${d}</h2><p>${x}</p></div>`).join("");
+</script>
+</body>
+</html>
